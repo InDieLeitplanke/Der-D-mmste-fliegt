@@ -1,40 +1,113 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Der Dümmste fliegt</title>
+<title>RAGNARÖK – Der Dümmste fliegt</title>
 <style>
-body{margin:0;font-family:system-ui,sans-serif;background:#14121f;color:#eee}
-header{padding:12px 20px;background:#221d38;display:flex;justify-content:space-between;align-items:center}
-h1{margin:0;font-size:22px}
-main{padding:20px;max-width:1200px;margin:auto}
-.q{background:#2e2752;border-radius:16px;padding:28px;text-align:center;font-size:32px;font-weight:700;margin-bottom:20px}
-.q small{display:block;font-size:16px;font-weight:400;opacity:.7;margin-bottom:8px}
-.ans{font-size:18px;color:#7dffa8;margin:10px 0}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
-.tile{background:#221d38;border-radius:14px;padding:14px;border:3px solid transparent}
-.tile.cur{border-color:#ffd34d;box-shadow:0 0 18px #ffd34d55}.tile.out{opacity:.35}
-.name{font-size:20px;font-weight:700}
-.hearts{font-size:22px;margin:6px 0}
-.circles{display:flex;gap:6px;margin:8px 0;flex-wrap:wrap}
-.c{width:22px;height:22px;border-radius:50%;border:2px solid #888}
-.c.ok{background:#2ecc71;border-color:#2ecc71}.c.bad{background:#e74c3c;border-color:#e74c3c}
-.c.j{box-shadow:0 0 0 3px #ffd34d}
-.joker{display:inline-block;padding:4px 10px;border-radius:8px;background:#ffd34d;color:#000;font-weight:700;font-size:13px}
-.joker.used{background:#555;color:#999;text-decoration:line-through}
-button{background:#6c5ce7;color:#fff;border:0;border-radius:8px;padding:8px 14px;font-size:15px;cursor:pointer;margin:3px}
-button:disabled{opacity:.4;cursor:default}
-button.g{background:#2ecc71}button.r{background:#e74c3c}button.s{background:#444;padding:2px 8px;font-size:12px}
-input,textarea{background:#0f0d18;color:#eee;border:1px solid #444;border-radius:8px;padding:8px;font-size:15px}
-textarea{width:100%;height:140px;box-sizing:border-box;margin:8px 0}
-.panel{background:#221d38;border-radius:14px;padding:16px;margin:16px 0}
-.badge{font-size:12px;background:#2ecc71;color:#000;border-radius:6px;padding:2px 6px}
-.log{color:#ffd34d;font-size:18px}
+:root{
+  --lila:#6b4bd6; --lila-hell:#8f74ff; --tuerkis:#2ce8c8; --gold:#e8c14a;
+  --bg:#0d0820; --kachel:#1a1236; --kachel2:#221856;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,'Segoe UI',sans-serif;background:var(--bg);color:#ece7ff;overflow-x:hidden}
+#runen{position:fixed;inset:0;pointer-events:none;z-index:0}
+.rune{position:absolute;bottom:-40px;font-size:26px;opacity:.12;animation:auf linear infinite}
+@keyframes auf{0%{transform:translateY(0)}100%{transform:translateY(-110vh)}}
+main{position:relative;z-index:1;padding:14px;max-width:1280px;margin:auto}
+header{position:relative;z-index:1;padding:10px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.runde{color:var(--tuerkis);font-weight:800;font-size:20px;text-shadow:0 0 12px var(--tuerkis)}
+.titel{text-align:center;flex:1}
+.titel b{font-size:26px;letter-spacing:2px;color:#fff;text-shadow:0 0 14px var(--tuerkis)}
+.titel span{display:block;font-size:12px;color:var(--tuerkis)}
+.timer{display:flex;align-items:center;gap:8px;color:var(--gold);font-weight:800;font-size:20px}
+.timer .ring{width:26px;height:26px;border-radius:50%;border:3px solid var(--gold);position:relative}
+.timer .ring::after{content:'';position:absolute;inset:5px;background:var(--gold);border-radius:50%}
+.tbalken{height:6px;background:#241a4d;border-radius:4px;overflow:hidden;margin-bottom:12px}
+.tbalken i{display:block;height:100%;background:linear-gradient(90deg,var(--tuerkis),var(--gold));transition:width 1s linear}
+.frage{background:linear-gradient(180deg,#241a56,#1a1236);border:2px solid var(--tuerkis);border-radius:18px;
+  padding:22px;text-align:center;font-size:30px;font-weight:800;margin:6px 0 18px;box-shadow:0 0 26px #2ce8c833}
+.frage small{display:block;font-size:14px;font-weight:600;color:var(--tuerkis);letter-spacing:1px;margin-bottom:8px}
+.ans{font-size:17px;color:var(--gold);margin:10px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.tile{background:var(--kachel);border:3px solid var(--lila);border-radius:16px;padding:12px;position:relative;
+  transition:border-color .25s,box-shadow .25s,transform .25s}
+.tile .kopf{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+.tile .hearts{font-size:20px;white-space:nowrap}
+.tile .fig{font-size:52px;text-align:center;line-height:1;filter:drop-shadow(0 0 8px #0008)}
+.tile .schild{margin:8px auto 4px;text-align:center;background:var(--lila);border-radius:8px;padding:4px 8px;font-weight:800}
+.tile.cur{border-color:var(--tuerkis);box-shadow:0 0 24px #2ce8c8aa;transform:translateY(-3px)}
+.tile.cur .schild{background:var(--tuerkis);color:#08131a}
+.tile.out{opacity:.45;filter:grayscale(.7)}
+.tile.puls{animation:puls .6s ease 3}
+@keyframes puls{50%{box-shadow:0 0 30px #ff4d6d;border-color:#ff4d6d}}
+.chip{display:inline-block;background:#0f0a26;border:1px solid var(--lila-hell);color:#cfc2ff;border-radius:8px;
+  padding:3px 8px;font-size:12px;font-weight:700;margin:2px}
+.chip.joker{background:var(--gold);color:#231a00;border-color:var(--gold);cursor:pointer}
+.chip.joker.used{background:#3a3358;color:#8d86a8;border-color:#3a3358;text-decoration:line-through;cursor:default}
+.chip.live{background:#0f0a26;border-color:var(--gold);color:var(--gold)}
+.circles{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;justify-content:center}
+.c{width:22px;height:22px;border-radius:50%;border:2px solid var(--lila-hell);display:flex;align-items:center;
+  justify-content:center;font-size:12px;color:#8d86a8;transition:background .3s,transform .3s}
+.c.run{font-size:13px;opacity:.75}
+.c.ok{background:#2ecc71;border-color:#2ecc71;transform:scale(1.15)}
+.c.bad{background:#e7446b;border-color:#e7446b;transform:scale(1.15)}
+.c.j{box-shadow:0 0 0 3px var(--gold)}
+button{background:var(--lila);color:#fff;border:0;border-radius:10px;padding:9px 14px;font-size:15px;font-weight:700;
+  cursor:pointer;margin:3px;transition:transform .12s,filter .12s}
+button:hover{filter:brightness(1.15)}button:active{transform:scale(.96)}
+button:disabled{opacity:.35;cursor:default;filter:none}
+button.g{background:#2ecc71;color:#06230f}button.r{background:#e7446b}button.gold{background:var(--gold);color:#231a00}
+button.big{font-size:19px;padding:13px 26px;border-radius:12px}
+button.s{background:#2b2153;padding:3px 9px;font-size:12px;border-radius:7px}
+input,textarea{background:#120c2c;color:#ece7ff;border:2px solid var(--lila);border-radius:10px;padding:9px;font-size:15px;font-family:inherit}
+input:focus,textarea:focus{outline:none;border-color:var(--tuerkis)}
+textarea{width:100%;height:130px;margin:8px 0}
+.panel{background:var(--kachel);border:2px solid var(--lila);border-radius:16px;padding:16px;margin:16px 0}
+.figwahl{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.figwahl span{font-size:30px;padding:6px 8px;border:2px solid var(--lila);border-radius:12px;cursor:pointer;background:#120c2c}
+.figwahl span.sel{border-color:var(--tuerkis);background:#1d3a3e;transform:scale(1.08)}
+.log{color:var(--gold);font-size:18px;font-weight:700;margin:10px 0}
+.hint{font-size:13px;color:#a99ddb}
+.punkte{font-size:34px;font-weight:900;color:var(--tuerkis);text-align:center}
+.schild2{background:#120c2c;border:1px solid var(--lila-hell);border-radius:8px;padding:6px 8px;margin:4px 0;font-size:14px}
 </style></head><body>
-<header><h1>🧠 Der Dümmste fliegt</h1><div id="info"></div></header>
-<main id="app">Verbinde…</main>
+<div id="runen"></div>
+<header>
+  <div class="runde" id="runde"></div>
+  <div class="titel"><b>RAGNARÖK</b><span>DER DÜMMSTE FLIEGT</span></div>
+  <div class="timer" id="timer" style="visibility:hidden"><div class="ring"></div><span id="tsec">00:30</span></div>
+</header>
+<main>
+  <div class="tbalken" id="tbalken" style="visibility:hidden"><i id="tfill" style="width:100%"></i></div>
+  <div id="app">Verbinde…</div>
+</main>
 <script>
+/* ---------- Identität ---------- */
 let me = localStorage.getItem('ddf_id');
 if (!me) { me = Math.random().toString(36).slice(2); localStorage.setItem('ddf_id', me); }
 let S = null, jokerMode = false;
+
+/* ---------- Figuren (Thema: Nordische Mythologie) ---------- */
+const FIGUREN = ['⚡','🔨','🎭','🌙','🌾','⚔️','☀️','📯','💀','🐺','🐍','🏹'];
+const FIGNAME = ['Odin','Thor','Loki','Freyja','Freyr','Tyr','Baldr','Heimdall','Hel','Fenrir','Jörmungandr','Skadi'];
+const HOSTFIG = '⚡';
+const figVon = name => { const i = FIGNAME.indexOf(name); return i < 0 ? '🛡️' : FIGUREN[i]; };
+
+/* ---------- Runen im Hintergrund ---------- */
+(function runen(){
+  const r = 'ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ'.split('');
+  const box = document.getElementById('runen');
+  for (let i = 0; i < 34; i++) {
+    const s = document.createElement('span'); s.className = 'rune';
+    s.textContent = r[Math.floor(Math.random() * r.length)];
+    s.style.left = Math.random() * 100 + '%';
+    s.style.fontSize = (16 + Math.random() * 26) + 'px';
+    s.style.color = Math.random() < .5 ? '#8f74ff' : '#2ce8c8';
+    s.style.animationDuration = (22 + Math.random() * 30) + 's';
+    s.style.animationDelay = (-Math.random() * 40) + 's';
+    box.appendChild(s);
+  }
+})();
+
+/* ---------- Server-Verbindung ---------- */
 const act = (type, data = {}) => fetch('/action', { method: 'POST', body: JSON.stringify({ id: me, type, ...data }) });
 new EventSource('/events?id=' + me).onmessage = e => {
   S = JSON.parse(e.data);
@@ -44,121 +117,206 @@ new EventSource('/events?id=' + me).onmessage = e => {
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const pl = id => S.players.find(p => p.id === id);
 
+/* ---------- Timer ---------- */
+let tick = null;
+function timerStopp() { clearInterval(tick); tick = null; document.getElementById('timer').style.visibility = 'hidden';
+  document.getElementById('tbalken').style.visibility = 'hidden'; }
+function timerStart() {
+  timerStopp();
+  if (S.timerEnd === null || S.timerEnd === undefined) return;
+  document.getElementById('timer').style.visibility = 'visible';
+  document.getElementById('tbalken').style.visibility = 'visible';
+  const total = S.timerEnd - S.timerStart;
+  const lauf = () => {
+    const rest = Math.max(0, Math.round((S.timerEnd - Date.now()) / 1000));
+    document.getElementById('tsec').textContent = '00:' + String(rest).padStart(2, '0');
+    document.getElementById('tfill').style.width = Math.max(0, Math.min(100, (rest * 1000 / total) * 100)) + '%';
+    document.getElementById('timer').style.color = rest <= 10 ? '#e7446b' : '#e8c14a';
+    document.getElementById('tfill').style.background = rest <= 10 ? 'linear-gradient(90deg,#e7446b,#e7446b)' : 'linear-gradient(90deg,#2ce8c8,#e8c14a)';
+    if (rest <= 0) timerStopp();
+  };
+  lauf(); tick = setInterval(lauf, 250);
+}
+
+/* ---------- Rendern ---------- */
 function render() {
   const keep = {}; document.querySelectorAll('input,textarea').forEach(el => { if (el.id) keep[el.id] = el.value; });
   const focus = document.activeElement && document.activeElement.id;
   const host = S.hostId === me, mine = pl(me);
-  document.getElementById('info').textContent =
-    (host ? '🎤 Du bist Host' : mine ? 'Spieler: ' + mine.name : 'Noch nicht beigetreten') + (S.round ? ' · Runde ' + S.round : '');
+  document.getElementById('runde').textContent = S.round && S.phase !== 'lobby' ? 'RUNDE ' + S.round : '';
   let h = '';
   if (S.log) h += `<p class="log">${esc(S.log)}</p>`;
   if (S.phase === 'lobby') h += lobby(host, mine);
   if (S.phase === 'question') h += question(host);
-  if (S.phase === 'voting') h += voting(host);
-  if (S.phase === 'final') h += finale(host);
-  if (S.phase === 'end') h += `<div class="q">🏆 ${esc(S.winner || 'Niemand')} gewinnt!</div>` + (host ? `<button onclick="act('restart')">Neues Spiel (gleiche Spieler)</button>` : '');
-  if (S.phase !== 'final') h += grid(host);
+  if (S.phase === 'voting') h += voting(host, mine);
+  if (S.phase === 'final') h += finale(host, mine);
+  if (S.phase === 'end') h += `<div class="frage"><small>RAGNARÖK IST VORBEI</small>🏆 ${esc(S.winner || 'Niemand')} steht noch!</div>`
+    + (host ? `<div style="text-align:center"><button class="big gold" onclick="act('restart')">Neues Spiel (gleiche Spieler)</button></div>` : '');
+  if (S.phase !== 'final' || host) h += grid(host, mine);
+  else h += gridFinale(host, mine);
   if (host) h += hostPanel();
   document.getElementById('app').innerHTML = h;
   for (const k in keep) { const el = document.getElementById(k); if (el) el.value = keep[k]; }
   if (focus) { const el = document.getElementById(focus); if (el) el.focus(); }
+  if ((S.phase === 'question' || S.phase === 'final') && S.timerEnd) timerStart(); else timerStopp();
 }
 
+/* ---------- Lobby ---------- */
+let figWahl = '⚡';
 function lobby(host, mine) {
   let h = '<div class="panel">';
-  if (!host && !mine) h += `<input id="nm" placeholder="Dein Name" maxlength="20" onkeydown="if(event.key==='Enter')join()"> <button onclick="join()">Beitreten</button>` +
-    (S.hostId ? '' : ` oder <button onclick="act('host')">Ich bin der Host</button>`);
-  else if (mine) h += 'Du bist drin! Warte, bis der Host startet.';
-  if (host) h += `<button onclick="act('start')" ${S.players.length < 2 ? 'disabled' : ''}>▶ Spiel starten (${S.players.length} Spieler)</button>`;
-  return h + '</div>';
+  if (!host && !mine) {
+    h += `<div style="font-size:20px;font-weight:800;margin-bottom:8px">Tritt dem Rat bei</div>
+      <input id="nm" placeholder="Dein Name" maxlength="20" onkeydown="if(event.key==='Enter')join()">
+      <div class="hint">Wähle deine Gestalt:</div><div class="figwahl" id="fw">` +
+      FIGUREN.map((f, i) => `<span data-f="${i}" class="${f === figWahl ? 'sel' : ''}" title="${FIGNAME[i]}" onclick="pickFig(${i})">${f}</span>`).join('') +
+      `</div><button class="big" onclick="join()">Beitreten</button>` +
+      (S.hostId ? '' : `<button onclick="act('host')">Ich leite das Spiel (Odin)</button>`);
+  } else if (mine) {
+    h += `<div style="font-size:20px;font-weight:800">${figVon(mine.name)} ${esc(mine.name)}</div>
+      <div class="hint">Du bist drin und wartest, bis Odin das Spiel beginnt.</div>`;
+  } else {
+    h += `<div style="font-size:20px;font-weight:800">${HOSTFIG} Du leitest als Odin</div>
+      <div class="hint">Teile den Link, damit alle beitreten können. Unten trägst du die Fragen ein.</div>`;
+  }
+  if (host) h += `<div><button class="big gold" onclick="act('start')" ${S.players.length < 2 ? 'disabled' : ''}>▶ Spiel beginnen (${S.players.length} Spieler)</button></div>`;
+  h += '</div>';
+  if (host) h += `<div class="panel"><div class="hint">Beigetreten:</div>` +
+    S.players.map(p => `<div class="schild2">${figVon(p.name)} ${esc(p.name)}</div>`).join('') + '</div>';
+  return h;
 }
-function join() { const n = document.getElementById('nm').value.trim(); if (n) act('join', { name: n }); }
+function pickFig(i) { figWahl = FIGUREN[i]; document.querySelectorAll('#fw span').forEach(s => s.classList.toggle('sel', +s.dataset.f === i)); }
+function join() { const n = document.getElementById('nm').value.trim(); if (n) act('join', { name: n, fig: figWahl }); }
 
+/* ---------- Host-Panel ---------- */
 function hostPanel() {
   return `<div class="panel"><b>Fragen-Topf: ${S.poolCount} Fragen übrig</b><br>
-  <small>Eine Frage pro Zeile im Format <code>Frage | Antwort</code> (Nummern wie „1.“ werden automatisch entfernt)</small>
+  <span class="hint">Eine Frage pro Zeile im Format <code>Frage | Antwort</code> (Nummern wie „1." werden automatisch entfernt)</span>
   <textarea id="qs" placeholder="Wie viele Bundesländer hat Deutschland? | 16"></textarea>
   <button onclick="addQ()">Fragen hinzufügen</button>
   <button class="r" onclick="if(confirm('Wirklich alles zurücksetzen?'))act('reset')">Komplett zurücksetzen</button>
-  <br><small>Korrektur: Auf einen Kreis klicken = richtig/falsch umdrehen. Unter jedem Spieler: Herzen und Joker anpassen.</small></div>`;
+  <br><span class="hint">Korrekturen: Auf einen Kreis klicken dreht richtig/falsch um. Timer: 30 Sek. pro Frage, 90 Sek. im Finale.</span></div>`;
 }
 function addQ() { const t = document.getElementById('qs'); act('addq', { text: t.value }); t.value = ''; }
 
+/* ---------- Frage ---------- */
 function question(host) {
   const c = S.cur; if (!c) return '';
-  let h = `<div class="q"><small>Frage an ${esc(pl(c.pid).name)}${c.joker ? ' (Joker von ' + esc(c.from) + ')' : ''}</small>${esc(c.q)}`;
-  if (host) h += `<div class="ans">Antwort: ${esc(c.a)}</div>
-    <button class="g" onclick="act('judge',{ok:true})">✔ Richtig</button>
-    <button class="r" onclick="act('judge',{ok:false})">✘ Falsch</button>
+  let h = `<div class="frage"><small>FRAGE AN ${esc(pl(c.pid).name).toUpperCase()}${c.joker ? ' (LOKIS LIST)' : ''}</small>${esc(c.q)}`;
+  if (host) h += `<div class="ans">Lösung: ${esc(c.a)}</div>
+    <button class="g big" onclick="act('judge',{ok:true})">✔ Richtig</button>
+    <button class="r big" onclick="act('judge',{ok:false})">✘ Falsch</button>
     <button onclick="act('skipq')">↻ Andere Frage</button>`;
-  if (jokerMode) h += '<div class="ans" style="color:#ffd34d">Wähle unten aus, wer deine Frage bekommt!</div>';
+  if (jokerMode) h += '<div class="ans">Wähle unten, wem Loki die Frage zuspielt!</div>';
   return h + '</div>';
 }
 
-const jokerTargets = () => S.players.filter(p => S.order.includes(p.id) && p.id !== me && p.circles.length < S.per);
+/* ---------- Spielbrett ---------- */
+const jokerTargets = () => S.players.filter(p => S.order.includes(p.id) && p.id !== me && p.hearts > 0 && p.circles.length < S.per);
 function canJoker() {
   const c = S.cur, p = pl(me);
   return S.phase === 'question' && c && c.pid === me && !c.joker && !S.jokerTaken && p && !p.jokerUsed && jokerTargets().length > 0;
 }
-
-function grid(host) {
-  return '<div class="grid">' + S.players.map(p => {
+function grid(host, mine) {
+  let h = '<div class="grid">';
+  h += `<div class="tile"><div class="kopf"><div class="chip">SPIELLEITUNG</div></div>
+    <div class="fig">${HOSTFIG}</div><div class="schild">Odin</div>
+    <div class="hint" style="text-align:center">Fragen & Urteil</div></div>`;
+  h += S.players.map(p => {
     const out = p.hearts <= 0, cur = S.cur && S.cur.pid === p.id;
-    let h = `<div class="tile ${cur ? 'cur' : ''} ${out ? 'out' : ''}"><div class="name">${esc(p.name)}${p.id === me ? ' (du)' : ''}</div>`;
-    h += `<div class="hearts">${'❤️'.repeat(Math.max(p.hearts, 0))}${'🖤'.repeat(Math.max(3 - p.hearts, 0))}</div>`;
-    if (!out && S.phase !== 'lobby' && S.phase !== 'end') {
-      h += '<div class="circles">';
+    let t = `<div class="tile ${cur ? 'cur' : ''} ${out ? 'out' : ''}">
+      <div class="kopf"><div class="hearts">${'❤️'.repeat(Math.max(p.hearts, 0))}${'🖤'.repeat(Math.max(3 - p.hearts, 0))}</div></div>
+      <div class="fig">${figVon(p.name)}</div>
+      <div class="schild">${esc(p.name)}${p.id === me ? ' (du)' : ''}</div>`;
+    if (out) t += `<div class="chip">RAUSGEFLOGEN · schaut zu</div>`;
+    else if (S.phase !== 'lobby') {
+      t += '<div class="circles">';
       const n = Math.max(S.per, p.circles.length);
       for (let i = 0; i < n; i++) {
         const c = p.circles[i];
-        h += c ? `<div class="c ${c.ok ? 'ok' : 'bad'} ${c.joker ? 'j' : ''}" title="${esc(c.q)}&#10;Lösung: ${esc(c.a)}&#10;${c.ok ? '✔ richtig' : '✘ falsch'}${c.joker ? ' (Joker-Frage)' : ''}"
-              ${host ? `style="cursor:pointer" onclick="act('toggle',{pid:'${p.id}',i:${i}})"` : ''}></div>` : '<div class="c"></div>';
+        const rune = ['ᚠ','ᚢ','ᚦ','ᚨ','ᚱ'][i % 5];
+        t += c ? `<div class="c ${c.ok ? 'ok' : 'bad'} ${c.joker ? 'j' : ''}" title="${esc(c.q)}&#10;Lösung: ${esc(c.a)}&#10;${c.ok ? '✔ richtig' : '✘ falsch'}${c.joker ? ' (Lokis List)' : ''}"
+              ${host ? `style="cursor:pointer" onclick="act('toggle',{pid:'${p.id}',i:${i}})"` : ''}></div>`
+            : `<div class="c run" title="noch offen">${rune}</div>`;
       }
-      h += '</div>';
+      t += '</div>';
+      const jk = p.id === me && canJoker();
+      t += `<div style="text-align:center"><span class="chip joker ${p.jokerUsed ? 'used' : ''}" ${jk ? 'onclick="jokerMode=!jokerMode;render()"' : ''}>🎭 Loki${p.jokerUsed ? ' (verbraucht)' : jk ? ' – einsetzen!' : ''}</span></div>`;
+      if (jokerMode && jokerTargets().some(x => x.id === p.id))
+        t += `<div style="text-align:center"><button onclick="jokerMode=false;act('joker',{target:'${p.id}'})">Frage an ${esc(p.name)}</button></div>`;
     }
-    const jk = p.id === me && canJoker();
-    h += `<span class="joker ${p.jokerUsed ? 'used' : ''}" ${jk ? 'style="cursor:pointer" onclick="jokerMode=!jokerMode;render()"' : ''}>🃏 Joker${jk ? ' – klicken!' : ''}</span>`;
-    if (jokerMode && jokerTargets().some(t => t.id === p.id))
-      h += `<br><button onclick="jokerMode=false;act('joker',{target:'${p.id}'})">Frage an ${esc(p.name)}</button>`;
     if (S.phase === 'voting' && !out) {
       if (S.targets.includes(p.id)) {
-        h += `<div>Stimmen: <b>${S.tally[p.id] || 0}</b></div>`;
+        t += `<div style="text-align:center">Stimmen: <b>${S.tally[p.id] || 0}</b></div>`;
         if (!S.hostPick && p.id !== me && S.voters.includes(me))
-          h += `<button class="${S.myVote === p.id ? 'g' : ''}" onclick="act('vote',{target:'${p.id}'})">${S.myVote === p.id ? '✔ Deine Stimme' : 'Rauswählen'}</button>`;
-        if (S.hostPick && host) h += `<button class="r" onclick="act('pick',{target:'${p.id}'})">Herz abziehen</button>`;
-      } else h += `<div><span class="badge">${S.runoff ? 'nicht in der Stichwahl' : 'immun'}</span></div>`;
+          t += `<div style="text-align:center"><button class="${S.myVote === p.id ? 'g' : ''}" onclick="act('vote',{target:'${p.id}'})">${S.myVote === p.id ? '✔ Deine Stimme' : 'Vom Olymp stoßen'}</button></div>`;
+        if (S.hostPick && host) t += `<div style="text-align:center"><button class="r" onclick="act('pick',{target:'${p.id}'})">Herz abziehen</button></div>`;
+      } else if (S.runoff) t += `<div style="text-align:center"><span class="chip">nicht in der Stichwahl</span></div>`;
+      else t += `<div style="text-align:center"><span class="chip">immun</span></div>`;
     }
-    if (host && S.phase !== 'lobby') h += `<div style="margin-top:6px"><button class="s" onclick="act('heart',{pid:'${p.id}',d:1})">+❤</button><button class="s" onclick="act('heart',{pid:'${p.id}',d:-1})">−❤</button><button class="s" onclick="act('jreset',{pid:'${p.id}'})">Joker ↺</button></div>`;
-    return h + '</div>';
-  }).join('') + '</div>';
-}
-
-function voting(host) {
-  let h = `<div class="q"><small>${S.runoff ? 'Gleichstand – Stichwahl!' : 'Abstimmung'}</small>${S.hostPick ? 'Immer noch Gleichstand – der Host entscheidet!' : 'Wer hat am dümmsten geantwortet?'}
-    <div class="ans">${S.voteCount}/${S.voterCount} haben abgestimmt (Stimme kann geändert werden, bis alle abgestimmt haben)</div>`;
-  if (host && !S.hostPick) h += `<button onclick="act('endvote')">Abstimmung jetzt auswerten</button>`;
+    if (S.phase === 'question' && cur && c_figFocus()) t = t.replace('class="tile ', 'class="tile puls ');
+    if (host && S.phase !== 'lobby' && !out) t += `<div style="text-align:center">
+      <button class="s" onclick="act('heart',{pid:'${p.id}',d:1})">+❤</button>
+      <button class="s" onclick="act('heart',{pid:'${p.id}',d:-1})">−❤</button>
+      <button class="s" onclick="act('jreset',{pid:'${p.id}'})">Loki ↺</button></div>`;
+    return t + '</div>';
+  }).join('');
   return h + '</div>';
 }
+function c_figFocus() { return false; }
 
-function finale(host) {
-  const F = S.final;
-  let h = `<div class="q"><small>FINALE · ${F.idx < 10 ? 'Frage ' + (F.idx + 1) + ' von 10' : '⚡ MATCHBALL'}</small>${esc(F.cur.q)}`;
-  if (host) h += `<div class="ans">Antwort: ${esc(F.cur.a)}</div><button onclick="act('fskip')">↻ Andere Frage</button>`;
-  h += '</div><div class="grid">';
+function voting(host, mine) {
+  const raus = S.players.filter(p => p.hearts <= 0);
+  let h = `<div class="frage"><small>${S.runoff ? 'STICHWAHL' : 'URTEIL DER GÖTTER'}</small>${
+    S.hostPick ? 'Immer noch Gleichstand – Odin entscheidet!' : 'Wer hat am dümmsten geantwortet?'}
+    <div class="ans">${S.voteCount}/${S.voterCount} haben abgestimmt (änderbar, bis alle fertig sind)</div>`;
+  if (host && !S.hostPick) h += `<button onclick="act('endvote')">Auswertung erzwingen</button>`;
+  h += '</div>';
+  if (raus.length) h += `<div class="panel"><b>Gefallen:</b> ` + raus.map(p => `<span class="chip">💀 ${esc(p.name)}</span>`).join(' ') + '</div>';
+  return h;
+}
+
+/* ---------- Finale ---------- */
+function gridFinale(host, mine) {
+  const F = S.final, eigener = F.ids.includes(me) && pl(me).hearts > 0;
+  let h = '';
+  h += `<div class="frage"><small>${F.idx < 10 ? 'FINALE · FRAGE ' + (F.idx + 1) + ' VON 10' : '⚡ MATCHBALL'}</small>${esc(F.cur.q)}
+    <div class="ans">Es zählen nur die richtigen Antworten – die Herzen ruhen.</div>`;
+  if (host) h += `<div class="ans">Lösung: ${esc(F.cur.a)}</div><button onclick="act('fskip')">↻ Andere Frage</button>`;
+  h += '</div>';
+  if (eigener && F.cur.a === undefined) { /* Host sieht die Lösung, Spieler nicht – der Server blendet sie aus */ }
+  h += '<div class="grid">';
   for (const id of F.ids) {
     const p = pl(id), ans = F.ans[id], ok = F.ok[id];
-    h += `<div class="tile"><div class="name">${esc(p.name)}${id === me ? ' (du)' : ''}</div><div style="font-size:40px">${F.score[id]} Punkte</div>`;
+    h += `<div class="tile ${id === me ? 'cur' : ''}"><div class="kopf"><div class="chip">${F.revealed ? 'AUFGEDECKT' : 'GEHEIM'}</div></div>
+      <div class="fig">${figVon(p.name)}</div><div class="schild">${esc(p.name)}${id === me ? ' (du)' : ''}</div>
+      <div class="punkte">${F.score[id]}</div><div class="hint" style="text-align:center">Punkte</div>`;
     h += `<div class="circles">${F.hist.map(x => `<div class="c ${x.ok[id] ? 'ok' : 'bad'}" title="${esc(x.q)}&#10;Antwort: ${esc(x.ans[id] || '-')}&#10;Lösung: ${esc(x.a)}"></div>`).join('')}</div>`;
-    if (id === me && ans === undefined) h += `<input id="fa" placeholder="Deine Antwort" onkeydown="if(event.key==='Enter')fsend()"> <button onclick="fsend()">Abschicken</button>`;
-    else h += `<div>Antwort: <b>${ans === undefined ? '… schreibt noch' : ans === null ? '✔ abgegeben' : esc(ans)}</b></div>`;
-    if (host && ans !== undefined) h += `<button class="${ok === true ? 'g' : 's'}" onclick="act('fjudge',{pid:'${id}',ok:true})">✔ richtig</button><button class="${ok === false ? 'r' : 's'}" onclick="act('fjudge',{pid:'${id}',ok:false})">✘ falsch</button>`;
-    if (host) h += `<br><button class="s" onclick="act('fscore',{pid:'${id}',d:1})">+1</button><button class="s" onclick="act('fscore',{pid:'${id}',d:-1})">−1</button>`;
+    if (F.revealed || host) {
+      h += `<div class="schild2">Antwort: <b>${ans === undefined ? '… schreibt noch' : esc(ans)}</b></div>`;
+    } else {
+      h += `<div class="schild2">${ans === undefined ? '… schreibt noch' : '✔ abgegeben (verdeckt)'}</div>`;
+    }
+    if (id === me && ans === undefined && !F.revealed && pl(me).hearts > 0)
+      h += `<div style="text-align:center"><input id="fa" placeholder="Deine Antwort" onkeydown="if(event.key==='Enter')fsend()"> <button onclick="fsend()">Absenden</button></div>`;
+    if (host && ans !== undefined)
+      h += `<div style="text-align:center"><button class="s ${ok === true ? 'g' : ''}" onclick="act('fjudge',{pid:'${id}',ok:true})">✔</button>
+        <button class="s ${ok === false ? 'r' : ''}" onclick="act('fjudge',{pid:'${id}',ok:false})">✘</button>
+        <button class="s" onclick="act('fscore',{pid:'${id}',d:1})">+1</button>
+        <button class="s" onclick="act('fscore',{pid:'${id}',d:-1})">−1</button></div>`;
     h += '</div>';
   }
   h += '</div>';
-  if (host) h += `<button onclick="act('fnext')" ${F.ids.every(i => F.ok[i] !== undefined) ? '' : 'disabled'}>Weiter ➜</button>`;
+  if (host) {
+    const beide = F.ids.every(i => F.ans[i] !== undefined);
+    if (!F.revealed) h += `<div style="text-align:center"><button class="big gold" onclick="act('freveal')" ${beide ? '' : 'disabled'}>🔓 Antworten aufdecken${beide ? '' : ' (warten auf beide)'}</button></div>`;
+    else h += `<div style="text-align:center"><button class="big" onclick="act('fnext')" ${F.ids.every(i => F.ok[i] !== undefined) ? '' : 'disabled'}>Weiter ➜</button></div>`;
+  } else if (!F.revealed) h += `<div class="hint" style="text-align:center">Odin deckt die Antworten gleichzeitig auf.</div>`;
   return h;
 }
 function fsend() { const v = document.getElementById('fa').value.trim(); if (v) act('fanswer', { text: v }); }
+
+/* ---------- Quitten ---------- */
+window.addEventListener('beforeunload', () => { navigator.sendBeacon('/action', JSON.stringify({ id: me, type: 'quit' })); });
 </script>
 </body></html>
