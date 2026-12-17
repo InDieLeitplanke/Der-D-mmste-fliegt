@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Der Dümmste fliegt</title>
+<style>
+body{margin:0;font-family:system-ui,sans-serif;background:#14121f;color:#eee}
+header{padding:12px 20px;background:#221d38;display:flex;justify-content:space-between;align-items:center}
+h1{margin:0;font-size:22px}
+main{padding:20px;max-width:1200px;margin:auto}
+.q{background:#2e2752;border-radius:16px;padding:28px;text-align:center;font-size:32px;font-weight:700;margin-bottom:20px}
+.q small{display:block;font-size:16px;font-weight:400;opacity:.7;margin-bottom:8px}
+.ans{font-size:18px;color:#7dffa8;margin:10px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.tile{background:#221d38;border-radius:14px;padding:14px;border:3px solid transparent}
+.tile.cur{border-color:#ffd34d;box-shadow:0 0 18px #ffd34d55}.tile.out{opacity:.35}
+.name{font-size:20px;font-weight:700}
+.hearts{font-size:22px;margin:6px 0}
+.circles{display:flex;gap:6px;margin:8px 0;flex-wrap:wrap}
+.c{width:22px;height:22px;border-radius:50%;border:2px solid #888}
+.c.ok{background:#2ecc71;border-color:#2ecc71}.c.bad{background:#e74c3c;border-color:#e74c3c}
+.c.j{box-shadow:0 0 0 3px #ffd34d}
+.joker{display:inline-block;padding:4px 10px;border-radius:8px;background:#ffd34d;color:#000;font-weight:700;font-size:13px}
+.joker.used{background:#555;color:#999;text-decoration:line-through}
+button{background:#6c5ce7;color:#fff;border:0;border-radius:8px;padding:8px 14px;font-size:15px;cursor:pointer;margin:3px}
+button:disabled{opacity:.4;cursor:default}
+button.g{background:#2ecc71}button.r{background:#e74c3c}button.s{background:#444;padding:2px 8px;font-size:12px}
+input,textarea{background:#0f0d18;color:#eee;border:1px solid #444;border-radius:8px;padding:8px;font-size:15px}
+textarea{width:100%;height:140px;box-sizing:border-box;margin:8px 0}
+.panel{background:#221d38;border-radius:14px;padding:16px;margin:16px 0}
+.badge{font-size:12px;background:#2ecc71;color:#000;border-radius:6px;padding:2px 6px}
+.log{color:#ffd34d;font-size:18px}
+</style></head><body>
+<header><h1>🧠 Der Dümmste fliegt</h1><div id="info"></div></header>
+<main id="app">Verbinde…</main>
+<script>
+let me = localStorage.getItem('ddf_id');
+if (!me) { me = Math.random().toString(36).slice(2); localStorage.setItem('ddf_id', me); }
+let S = null, jokerMode = false;
+const act = (type, data = {}) => fetch('/action', { method: 'POST', body: JSON.stringify({ id: me, type, ...data }) });
+new EventSource('/events?id=' + me).onmessage = e => {
+  S = JSON.parse(e.data);
+  if (!(S.phase === 'question' && S.cur && S.cur.pid === me)) jokerMode = false;
+  render();
+};
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const pl = id => S.players.find(p => p.id === id);
+
+function render() {
+  const keep = {}; document.querySelectorAll('input,textarea').forEach(el => { if (el.id) keep[el.id] = el.value; });
+  const focus = document.activeElement && document.activeElement.id;
+  const host = S.hostId === me, mine = pl(me);
+  document.getElementById('info').textContent =
+    (host ? '🎤 Du bist Host' : mine ? 'Spieler: ' + mine.name : 'Noch nicht beigetreten') + (S.round ? ' · Runde ' + S.round : '');
+  let h = '';
+  if (S.log) h += `<p class="log">${esc(S.log)}</p>`;
+  if (S.phase === 'lobby') h += lobby(host, mine);
+  if (S.phase === 'question') h += question(host);
+  if (S.phase === 'voting') h += voting(host);
+  if (S.phase === 'final') h += finale(host);
+  if (S.phase === 'end') h += `<div class="q">🏆 ${esc(S.winner || 'Niemand')} gewinnt!</div>` + (host ? `<button onclick="act('restart')">Neues Spiel (gleiche Spieler)</button>` : '');
+  if (S.phase !== 'final') h += grid(host);
+  if (host) h += hostPanel();
+  document.getElementById('app').innerHTML = h;
+  for (const k in keep) { const el = document.getElementById(k); if (el) el.value = keep[k]; }
+  if (focus) { const el = document.getElementById(focus); if (el) el.focus(); }
+}
+
+function lobby(host, mine) {
+  let h = '<div class="panel">';
+  if (!host && !mine) h += `<input id="nm" placeholder="Dein Name" maxlength="20" onkeydown="if(event.key==='Enter')join()"> <button onclick="join()">Beitreten</button>` +
+    (S.hostId ? '' : ` oder <button onclick="act('host')">Ich bin der Host</button>`);
+  else if (mine) h += 'Du bist drin! Warte, bis der Host startet.';
+  if (host) h += `<button onclick="act('start')" ${S.players.length < 2 ? 'disabled' : ''}>▶ Spiel starten (${S.players.length} Spieler)</button>`;
+  return h + '</div>';
+}
+function join() { const n = document.getElementById('nm').value.trim(); if (n) act('join', { name: n }); }
+
+function hostPanel() {
+  return `<div class="panel"><b>Fragen-Topf: ${S.poolCount} Fragen übrig</b><br>
+  <small>Eine Frage pro Zeile im Format <code>Frage | Antwort</code> (Nummern wie „1.“ werden automatisch entfernt)</small>
+  <textarea id="qs" placeholder="Wie viele Bundesländer hat Deutschland? | 16"></textarea>
+  <button onclick="addQ()">Fragen hinzufügen</button>
+  <button class="r" onclick="if(confirm('Wirklich alles zurücksetzen?'))act('reset')">Komplett zurücksetzen</button>
+  <br><small>Korrektur: Auf einen Kreis klicken = richtig/falsch umdrehen. Unter jedem Spieler: Herzen und Joker anpassen.</small></div>`;
+}
+function addQ() { const t = document.getElementById('qs'); act('addq', { text: t.value }); t.value = ''; }
+
+function question(host) {
+  const c = S.cur; if (!c) return '';
+  let h = `<div class="q"><small>Frage an ${esc(pl(c.pid).name)}${c.joker ? ' (Joker von ' + esc(c.from) + ')' : ''}</small>${esc(c.q)}`;
+  if (host) h += `<div class="ans">Antwort: ${esc(c.a)}</div>
+    <button class="g" onclick="act('judge',{ok:true})">✔ Richtig</button>
+    <button class="r" onclick="act('judge',{ok:false})">✘ Falsch</button>
+    <button onclick="act('skipq')">↻ Andere Frage</button>`;
+  if (jokerMode) h += '<div class="ans" style="color:#ffd34d">Wähle unten aus, wer deine Frage bekommt!</div>';
+  return h + '</div>';
+}
+
+const jokerTargets = () => S.players.filter(p => S.order.includes(p.id) && p.id !== me && p.circles.length < S.per);
+function canJoker() {
+  const c = S.cur, p = pl(me);
+  return S.phase === 'question' && c && c.pid === me && !c.joker && !S.jokerTaken && p && !p.jokerUsed && jokerTargets().length > 0;
+}
+
+function grid(host) {
+  return '<div class="grid">' + S.players.map(p => {
+    const out = p.hearts <= 0, cur = S.cur && S.cur.pid === p.id;
+    let h = `<div class="tile ${cur ? 'cur' : ''} ${out ? 'out' : ''}"><div class="name">${esc(p.name)}${p.id === me ? ' (du)' : ''}</div>`;
+    h += `<div class="hearts">${'❤️'.repeat(Math.max(p.hearts, 0))}${'🖤'.repeat(Math.max(3 - p.hearts, 0))}</div>`;
+    if (!out && S.phase !== 'lobby' && S.phase !== 'end') {
+      h += '<div class="circles">';
+      const n = Math.max(S.per, p.circles.length);
+      for (let i = 0; i < n; i++) {
+        const c = p.circles[i];
+        h += c ? `<div class="c ${c.ok ? 'ok' : 'bad'} ${c.joker ? 'j' : ''}" title="${esc(c.q)}&#10;Lösung: ${esc(c.a)}&#10;${c.ok ? '✔ richtig' : '✘ falsch'}${c.joker ? ' (Joker-Frage)' : ''}"
+              ${host ? `style="cursor:pointer" onclick="act('toggle',{pid:'${p.id}',i:${i}})"` : ''}></div>` : '<div class="c"></div>';
+      }
+      h += '</div>';
+    }
+    const jk = p.id === me && canJoker();
+    h += `<span class="joker ${p.jokerUsed ? 'used' : ''}" ${jk ? 'style="cursor:pointer" onclick="jokerMode=!jokerMode;render()"' : ''}>🃏 Joker${jk ? ' – klicken!' : ''}</span>`;
+    if (jokerMode && jokerTargets().some(t => t.id === p.id))
+      h += `<br><button onclick="jokerMode=false;act('joker',{target:'${p.id}'})">Frage an ${esc(p.name)}</button>`;
+    if (S.phase === 'voting' && !out) {
+      if (S.targets.includes(p.id)) {
+        h += `<div>Stimmen: <b>${S.tally[p.id] || 0}</b></div>`;
+        if (!S.hostPick && p.id !== me && S.voters.includes(me))
+          h += `<button class="${S.myVote === p.id ? 'g' : ''}" onclick="act('vote',{target:'${p.id}'})">${S.myVote === p.id ? '✔ Deine Stimme' : 'Rauswählen'}</button>`;
+        if (S.hostPick && host) h += `<button class="r" onclick="act('pick',{target:'${p.id}'})">Herz abziehen</button>`;
+      } else h += `<div><span class="badge">${S.runoff ? 'nicht in der Stichwahl' : 'immun'}</span></div>`;
+    }
+    if (host && S.phase !== 'lobby') h += `<div style="margin-top:6px"><button class="s" onclick="act('heart',{pid:'${p.id}',d:1})">+❤</button><button class="s" onclick="act('heart',{pid:'${p.id}',d:-1})">−❤</button><button class="s" onclick="act('jreset',{pid:'${p.id}'})">Joker ↺</button></div>`;
+    return h + '</div>';
+  }).join('') + '</div>';
+}
+
+function voting(host) {
+  let h = `<div class="q"><small>${S.runoff ? 'Gleichstand – Stichwahl!' : 'Abstimmung'}</small>${S.hostPick ? 'Immer noch Gleichstand – der Host entscheidet!' : 'Wer hat am dümmsten geantwortet?'}
+    <div class="ans">${S.voteCount}/${S.voterCount} haben abgestimmt (Stimme kann geändert werden, bis alle abgestimmt haben)</div>`;
+  if (host && !S.hostPick) h += `<button onclick="act('endvote')">Abstimmung jetzt auswerten</button>`;
+  return h + '</div>';
+}
+
+function finale(host) {
+  const F = S.final;
+  let h = `<div class="q"><small>FINALE · ${F.idx < 10 ? 'Frage ' + (F.idx + 1) + ' von 10' : '⚡ MATCHBALL'}</small>${esc(F.cur.q)}`;
+  if (host) h += `<div class="ans">Antwort: ${esc(F.cur.a)}</div><button onclick="act('fskip')">↻ Andere Frage</button>`;
+  h += '</div><div class="grid">';
+  for (const id of F.ids) {
+    const p = pl(id), ans = F.ans[id], ok = F.ok[id];
+    h += `<div class="tile"><div class="name">${esc(p.name)}${id === me ? ' (du)' : ''}</div><div style="font-size:40px">${F.score[id]} Punkte</div>`;
+    h += `<div class="circles">${F.hist.map(x => `<div class="c ${x.ok[id] ? 'ok' : 'bad'}" title="${esc(x.q)}&#10;Antwort: ${esc(x.ans[id] || '-')}&#10;Lösung: ${esc(x.a)}"></div>`).join('')}</div>`;
+    if (id === me && ans === undefined) h += `<input id="fa" placeholder="Deine Antwort" onkeydown="if(event.key==='Enter')fsend()"> <button onclick="fsend()">Abschicken</button>`;
+    else h += `<div>Antwort: <b>${ans === undefined ? '… schreibt noch' : ans === null ? '✔ abgegeben' : esc(ans)}</b></div>`;
+    if (host && ans !== undefined) h += `<button class="${ok === true ? 'g' : 's'}" onclick="act('fjudge',{pid:'${id}',ok:true})">✔ richtig</button><button class="${ok === false ? 'r' : 's'}" onclick="act('fjudge',{pid:'${id}',ok:false})">✘ falsch</button>`;
+    if (host) h += `<br><button class="s" onclick="act('fscore',{pid:'${id}',d:1})">+1</button><button class="s" onclick="act('fscore',{pid:'${id}',d:-1})">−1</button>`;
+    h += '</div>';
+  }
+  h += '</div>';
+  if (host) h += `<button onclick="act('fnext')" ${F.ids.every(i => F.ok[i] !== undefined) ? '' : 'disabled'}>Weiter ➜</button>`;
+  return h;
+}
+function fsend() { const v = document.getElementById('fa').value.trim(); if (v) act('fanswer', { text: v }); }
+</script>
+</body></html>

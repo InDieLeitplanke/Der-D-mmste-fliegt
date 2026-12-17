@@ -1,0 +1,19 @@
+DER DÜMMSTE FLIEGT – Anleitung
+
+1. Node.js installieren (https://nodejs.org, LTS-Version). Sonst wird nichts gebraucht.
+2. Im Ordner ein Terminal öffnen und starten:   node server.js
+3. Im Browser öffnen:   http://localhost:3000
+   -> Du klickst "Ich bin der Host", deine Freunde tragen ihren Namen ein.
+
+FREUNDE EINLADEN (eine Variante wählen)
+- Gleiches WLAN: http://DEINE-IP:3000 (IP per "ipconfig" herausfinden)
+- Übers Internet vom eigenen PC aus: in einem zweiten Terminal
+      npx localtunnel --port 3000
+  und den angezeigten Link in den Discord schicken.
+- Dauerhaft online: Ordner auf GitHub hochladen und bei render.com als
+  "Web Service" anlegen (Start-Befehl: node server.js). Kostenlos.
+
+FRAGEN
+Eine Frage pro Zeile:  Frage | Antwort
+Tipp für eine KI: "Gib mir 300 Quizfragen gemischt von sehr leicht bis extrem
+schwer, eine pro Zeile im Format: Frage | Antwort"
