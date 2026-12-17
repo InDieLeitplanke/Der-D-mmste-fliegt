@@ -72,6 +72,17 @@ textarea{width:100%;height:130px;margin:8px 0}
 .hint{font-size:13px;color:#a99ddb}
 .punkte{font-size:34px;font-weight:900;color:var(--tuerkis);text-align:center}
 .schild2{background:#120c2c;border:1px solid var(--lila-hell);border-radius:8px;padding:6px 8px;margin:4px 0;font-size:14px}
+
+/* Größere Charakterauswahl */
+.figwahl{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:16px 0 22px}
+.figwahl .figkarte{margin:0;padding:10px 6px;background:#120c2c;border:2px solid var(--lila);border-radius:14px;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0}
+.figwahl .figkarte.sel{border-color:var(--tuerkis);box-shadow:0 0 16px #2ce8c866;background:#1d303e}
+.figrahmen{width:100%;max-width:145px;aspect-ratio:1;overflow:hidden;border-radius:50%;position:relative}
+.figwahl .figrahmen img{width:100%;height:100%;border:0;border-radius:0;background:transparent;object-fit:contain;transform:scale(1.38);display:block}
+.figkarte b{font-size:16px;color:#ece7ff}
+.bild{object-fit:contain;padding:0;border:0;background:transparent;max-width:185px;transform:scale(1.25)}
+.tile.cur .bild{box-shadow:none;filter:drop-shadow(0 0 8px #2ce8c8aa)}
+@media(max-width:600px){.figwahl{grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}.figkarte b{font-size:13px}}
 </style></head><body>
 <div id="runen"></div>
 <header>
@@ -169,14 +180,14 @@ function render() {
 }
 
 /* ---------- Lobby ---------- */
-let figWahl = 'odin';
+let figWahl = 'thor';
 function lobby(host, mine) {
   let h = '<div class="panel">';
   if (!host && !mine) {
     h += `<div style="font-size:20px;font-weight:800;margin-bottom:8px">Tritt dem Rat bei</div>
       <input id="nm" placeholder="Dein Name" maxlength="20" onkeydown="if(event.key==='Enter')join()">
       <div class="hint">Wähle deine Gestalt:</div><div class="figwahl" id="fw">` +
-      FIGUREN.map((f, i) => `<img data-f="${i}" src="/bilder/${dateiname(f)}.png" class="${f === figWahl ? 'sel' : ''}" title="${FIGNAME[i]}" onclick="pickFig(${i})" alt="${FIGNAME[i]}">`).join('') +
+      FIGUREN.map((f, i) => f === HOSTFIG ? '' : `<button type="button" data-f="${i}" class="figkarte ${f === figWahl ? 'sel' : ''}" onclick="pickFig(${i})" aria-pressed="${f === figWahl}"><div class="figrahmen"><img src="/bilder/${dateiname(f)}.png" alt=""></div><b>${FIGNAME[i]}</b></button>`).join('') +
       `</div><button class="big" onclick="join()">Beitreten</button>` +
       (S.hostId ? '' : `<button onclick="act('host')">Ich leite das Spiel (Odin)</button>`);
   } else if (mine) {
@@ -192,7 +203,7 @@ function lobby(host, mine) {
     S.players.map(p => `<div class="schild2">${bild(p.fig)} ${esc(p.name)}</div>`).join('') + '</div>';
   return h;
 }
-function pickFig(i) { figWahl = FIGUREN[i]; document.querySelectorAll('#fw img').forEach(s => s.classList.toggle('sel', +s.dataset.f === i)); }
+function pickFig(i) { if (!FIGUREN[i] || FIGUREN[i] === HOSTFIG) return; figWahl = FIGUREN[i]; document.querySelectorAll('#fw .figkarte').forEach(s => { const selected = +s.dataset.f === i; s.classList.toggle('sel', selected); s.setAttribute('aria-pressed', selected); }); }
 function join() { const n = document.getElementById('nm').value.trim(); if (n) act('join', { name: n, fig: figWahl }); }
 
 /* ---------- Host-Panel ---------- */

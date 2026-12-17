@@ -132,7 +132,7 @@ function act(m) {
   switch (m.type) {
     case 'join': {
       if (S.phase === 'lobby' && !me && !host && m.name) {
-        const fig = FIGUREN.includes(m.fig) ? m.fig : FIGUREN[0];
+        const fig = FIGUREN.includes(m.fig) && m.fig !== 'odin' ? m.fig : 'thor';
         const fi = FIGUREN.indexOf(fig);
         S.players.push({ id, name: String(m.name).slice(0, 20), fig, figName: FIGNAME[fi], hearts: 3, circles: [], jokerUsed: false, left: false });
       }
