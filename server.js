@@ -5,8 +5,8 @@ const PORT = process.env.PORT || 3000;
 const clients = new Map(); // id -> Antwort-Stream
 
 // Reihenfolge = Reihenfolge der Bilder im Referenzbild (3 Zeilen à 4)
-const FIGNAME = ['Odin','Thor','Freyja','Freyr','Hel','Tyr','Baldr','Bragi','Heimdall','Njörd','Skadi','Surtr'];
-const FIGUREN = ['odin','thor','freyja','freyr','hel','tyr','baldr','bragi','heimdall','njord','skadi','surtr'];
+const FIGNAME = ['Odin','Thor','Freya','Freyr','Hel','Tyr','Baldur','Idunn','Heimdall','Njörd','Skadi','Surtur'];
+const FIGUREN = ['odin','thor','freya','freyr','hel','tyr','baldur','idunn','heimdall','njoerd','skadi','surtur'];
 const T_LOW = 80, AL = 0.55; // Schwellwert Mustervergleich, Alarm-Schwelle
 
 let S;
@@ -248,7 +248,8 @@ http.createServer((req, res) => {
   }
   if (u.pathname.startsWith('/bilder/')) {
     const datei = path.basename(u.pathname);
-    fs.readFile(path.join(__dirname, 'bilder', datei), (e, d) => {
+    if (!FIGUREN.some(f => f[0].toUpperCase() + f.slice(1) + '.png' === datei)) { res.writeHead(404); res.end('nicht gefunden'); return; }
+    fs.readFile(path.join(__dirname, 'duemmste fliegt bilder', datei), (e, d) => {
       if (e) { res.writeHead(404); res.end('nicht gefunden'); return; }
       res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=86400' }); res.end(d);
     });

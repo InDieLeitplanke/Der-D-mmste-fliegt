@@ -90,12 +90,13 @@ if (!me) { me = Math.random().toString(36).slice(2); localStorage.setItem('ddf_i
 let S = null, jokerMode = false;
 
 /* ---------- Figuren (Thema: Nordische Mythologie) ---------- */
-const FIGUREN = ['odin','thor','freyja','freyr','hel','tyr','baldr','bragi','heimdall','njord','skadi','surtr'];
-const FIGNAME = ['Odin','Thor','Freyja','Freyr','Hel','Tyr','Baldr','Bragi','Heimdall','Njörd','Skadi','Surtr'];
+const FIGUREN = ['odin','thor','freya','freyr','hel','tyr','baldur','idunn','heimdall','njoerd','skadi','surtur'];
+const FIGNAME = ['Odin','Thor','Freya','Freyr','Hel','Tyr','Baldur','Idunn','Heimdall','Njörd','Skadi','Surtur'];
 const HOSTFIG = 'odin';
 // Name des Spielers -> Bilddatei
 const fig = p => (p && p.fig) ? p.fig : 'odin';
-const bild = f => `<img class="bild" src="/bilder/${f}.png" alt="">`;
+const dateiname = f => { const k = FIGUREN.includes(f) ? f : HOSTFIG; return k[0].toUpperCase() + k.slice(1); };
+const bild = f => `<img class="bild" src="/bilder/${dateiname(f)}.png" alt="">`;
 
 /* ---------- Runen im Hintergrund ---------- */
 (function runen(){
@@ -175,11 +176,11 @@ function lobby(host, mine) {
     h += `<div style="font-size:20px;font-weight:800;margin-bottom:8px">Tritt dem Rat bei</div>
       <input id="nm" placeholder="Dein Name" maxlength="20" onkeydown="if(event.key==='Enter')join()">
       <div class="hint">Wähle deine Gestalt:</div><div class="figwahl" id="fw">` +
-      FIGUREN.map((f, i) => `<img data-f="${i}" src="/bilder/${f}.png" class="${f === figWahl ? 'sel' : ''}" title="${FIGNAME[i]}" onclick="pickFig(${i})" alt="${FIGNAME[i]}">`).join('') +
+      FIGUREN.map((f, i) => `<img data-f="${i}" src="/bilder/${dateiname(f)}.png" class="${f === figWahl ? 'sel' : ''}" title="${FIGNAME[i]}" onclick="pickFig(${i})" alt="${FIGNAME[i]}">`).join('') +
       `</div><button class="big" onclick="join()">Beitreten</button>` +
       (S.hostId ? '' : `<button onclick="act('host')">Ich leite das Spiel (Odin)</button>`);
   } else if (mine) {
-    h += `<div style="font-size:20px;font-weight:800">${bild(fig(me))} ${esc(mine.name)}</div>
+    h += `<div style="font-size:20px;font-weight:800">${bild(fig(mine))} ${esc(mine.name)}</div>
       <div class="hint">Du bist drin und wartest, bis Odin das Spiel beginnt.</div>`;
   } else {
     h += `<div style="font-size:20px;font-weight:800">${bild(HOSTFIG)} Du leitest als Odin</div>
