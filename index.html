@@ -147,7 +147,7 @@ function timerStart() {
   const total = S.timerEnd - S.timerStart;
   const lauf = () => {
     const rest = Math.max(0, Math.round((S.timerEnd - Date.now()) / 1000));
-    document.getElementById('tsec').textContent = '00:' + String(rest).padStart(2, '0');
+    document.getElementById('tsec').textContent = String(Math.floor(rest / 60)).padStart(2, '0') + ':' + String(rest % 60).padStart(2, '0');
     document.getElementById('tfill').style.width = Math.max(0, Math.min(100, (rest * 1000 / total) * 100)) + '%';
     document.getElementById('timer').style.color = rest <= 10 ? '#e7446b' : '#e8c14a';
     document.getElementById('tfill').style.background = rest <= 10 ? 'linear-gradient(90deg,#e7446b,#e7446b)' : 'linear-gradient(90deg,#2ce8c8,#e8c14a)';
@@ -167,11 +167,10 @@ function render() {
   if (S.phase === 'lobby') h += lobby(host, mine);
   if (S.phase === 'question') h += question(host);
   if (S.phase === 'voting') h += voting(host, mine);
-  if (S.phase === 'final') h += finale(host, mine);
+  if (S.phase === 'final') h += gridFinale(host, mine);
   if (S.phase === 'end') h += `<div class="frage"><small>RAGNARÖK IST VORBEI</small>🏆 ${esc(S.winner || 'Niemand')} steht noch!</div>`
     + (host ? `<div style="text-align:center"><button class="big gold" onclick="act('restart')">Neues Spiel (gleiche Spieler)</button></div>` : '');
-  if (S.phase !== 'final' || host) h += grid(host, mine);
-  else h += gridFinale(host, mine);
+  if (S.phase !== 'final') h += grid(host, mine);
   if (host) h += hostPanel();
   document.getElementById('app').innerHTML = h;
   for (const k in keep) { const el = document.getElementById(k); if (el) el.value = keep[k]; }
@@ -335,6 +334,6 @@ function gridFinale(host, mine) {
 function fsend() { const v = document.getElementById('fa').value.trim(); if (v) act('fanswer', { text: v }); }
 
 /* ---------- Quitten ---------- */
-window.addEventListener('beforeunload', () => { navigator.sendBeacon('/action', JSON.stringify({ id: me, type: 'quit' })); });
+// Reload preserves player identity and game state.
 </script>
 </body></html>
